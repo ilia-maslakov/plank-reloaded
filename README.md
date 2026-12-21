@@ -506,7 +506,7 @@ Pressing the shortcut again closes the window. To choose where it opens, right-c
 
 Click the scissors in Clippy's history window, or right-click the Clippy icon and pick **Take Screenshot**. The screen freezes and dims: drag out an area, click to take the whole monitor, or press Enter for all monitors. Escape or the right mouse button cancels.
 
-The area opens in a window where you can draw on it with a pencil in six colors and three widths, and undo with Ctrl+Z. **Copy** (Ctrl+C) puts the result on the clipboard and in Clippy's history, even when clipboard tracking is off, and the save button (Ctrl+S) saves it as a PNG.
+The area opens in a window where you can draw on it with a pencil in six colors and three widths, and undo with Ctrl+Z. **Copy** (Ctrl+C) puts the result on the clipboard and in Clippy's history, even when clipboard tracking is off, and the save button (Ctrl+S) saves it as a PNG. The scissors next to **Copy** take another screenshot in place of this one; cancelling brings this one back.
 
 To draw on an image already in the history, click the pencil next to it or select it and press E. Copying adds the result as a new entry and keeps the original.
 
