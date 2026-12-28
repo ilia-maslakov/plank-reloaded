@@ -30,6 +30,8 @@ namespace Plank {
 
     public const int MIN_GAP_SIZE = 0;
     public const int MAX_GAP_SIZE = 200;
+    public const int MIN_ITEM_SPACING = 0;
+    public const int MAX_ITEM_SPACING = 100;
 
     public const uint MIN_ACTIVE_DISPLAY_POLLING_INTERVAL = 1;
     public const uint MAX_ACTIVE_DISPLAY_POLLING_INTERVAL = 10;
@@ -53,6 +55,9 @@ namespace Plank {
 
     [Description (nick = "gap-size", blurb = "The size of the gap between the dock and the screen edge (in pixels).")]
     public int GapSize { get; set; }
+
+    [Description (nick = "item-spacing", blurb = "The space to add between the dock's icons, on top of the theme's own (in pixels).")]
+    public int ItemSpacing { get; set; }
 
     [Description (nick = "hide-mode", blurb = "If 0, the dock won't hide.  If 1, the dock intelligently hides.  If 2, the dock auto-hides. If 3, the dock dodges active maximized windows. If 4, the dock dodges every window.")]
     public HideType HideMode { get; set; }
@@ -185,6 +190,13 @@ namespace Plank {
           IconSize = MAX_ICON_SIZE;
         else if (IconSize % 2 == 1)
           IconSize -= 1;
+        break;
+
+      case "ItemSpacing":
+        if (ItemSpacing < MIN_ITEM_SPACING)
+          ItemSpacing = MIN_ITEM_SPACING;
+        else if (ItemSpacing > MAX_ITEM_SPACING)
+          ItemSpacing = MAX_ITEM_SPACING;
         break;
 
       case "GapSize":

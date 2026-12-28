@@ -970,7 +970,7 @@ namespace Plank {
       HorizPadding = (int) (theme.HorizPadding * scaled_icon_size);
       TopPadding = (int) (theme.TopPadding * scaled_icon_size);
       BottomPadding = (int) (theme.BottomPadding * scaled_icon_size);
-      ItemPadding = (int) (theme.ItemPadding * scaled_icon_size);
+      ItemPadding = (int) (theme.ItemPadding * scaled_icon_size) + prefs.ItemSpacing;
       SeparatorPadding = (int) (theme.SeparatorPadding * scaled_icon_size);
       UrgentBounceHeight = (int) (theme.UrgentBounceHeight * IconSize);
       LaunchBounceHeight = (int) (theme.LaunchBounceHeight * IconSize);

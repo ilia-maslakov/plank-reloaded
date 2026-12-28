@@ -8,6 +8,7 @@
 - Draw on an image in Clippy's history with the pencil next to it or E
 - Add Preview on Click, which shows window previews when an icon with several windows is clicked instead of hovered, with a second click closing them; with one window a click activates it
 - Add Reveal from Whole Edge, which shows a hidden dock when the pointer reaches any part of its screen edge, not only the part under it
+- Add Icon Spacing, which puts more space between the dock's icons
 - Keep the dock's size fixed while its icons zoom, with room for them at its ends, and let the pointer reach the space next to the last icon, where a right click opens the dock's menu
 - Let zoomed icons grow in place, and move their neighbors only as far as they would overlap, so the row no longer slides toward the middle with the pointer at its ends
 - Draw zooming icons at their exact size and place instead of whole pixels, so they no longer shake as the pointer moves, and scale them from one image instead of loading one for every size

@@ -148,6 +148,10 @@ msgstr "Увеличение иконок:"
 msgid "Gap Size:"
 msgstr "Зазор:"
 
+#: data/ui/preferences.ui
+msgid "Icon Spacing:"
+msgstr "Отступ между иконками:"
+
 #: data/ui/preferences.ui:436
 msgid "Screen Area:"
 msgstr "Область экрана:"

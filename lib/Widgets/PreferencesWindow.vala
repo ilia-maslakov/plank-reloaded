@@ -72,6 +72,8 @@ namespace Plank {
     [GtkChild]
     unowned Gtk.Adjustment adj_gapsize;
     [GtkChild]
+    unowned Gtk.Adjustment adj_item_spacing;
+    [GtkChild]
     unowned Gtk.Adjustment adj_offset;
     [GtkChild]
     unowned Gtk.Adjustment adj_active_display_polling_interval;
@@ -166,6 +168,9 @@ namespace Plank {
         break;
       case "GapSize":
         adj_gapsize.value = prefs.GapSize;
+        break;
+      case "ItemSpacing":
+        adj_item_spacing.value = prefs.ItemSpacing;
         break;
       case "ItemsAlignment":
         cb_items_alignment.active_id = ((int) prefs.ItemsAlignment).to_string ();
@@ -392,6 +397,10 @@ namespace Plank {
       prefs.GapSize = (int) adj.value;
     }
 
+    void item_spacing_changed (Gtk.Adjustment adj) {
+      prefs.ItemSpacing = (int) adj.value;
+    }
+
     void offset_changed (Gtk.Adjustment adj) {
       prefs.Offset = (int) adj.value;
     }
@@ -491,6 +500,7 @@ namespace Plank {
       cb_display_plug.changed.connect (monitor_changed);
       adj_iconsize.value_changed.connect (iconsize_changed);
       adj_gapsize.value_changed.connect (gapsize_changed);
+      adj_item_spacing.value_changed.connect (item_spacing_changed);
       adj_offset.value_changed.connect (offset_changed);
       adj_zoom_percent.value_changed.connect (zoom_percent_changed);
       sw_hide.notify["active"].connect (hide_toggled);
@@ -531,6 +541,7 @@ namespace Plank {
       cb_display_plug.changed.disconnect (monitor_changed);
       adj_iconsize.value_changed.disconnect (iconsize_changed);
       adj_gapsize.value_changed.disconnect (gapsize_changed);
+      adj_item_spacing.value_changed.disconnect (item_spacing_changed);
       adj_offset.value_changed.disconnect (offset_changed);
       adj_zoom_percent.value_changed.disconnect (zoom_percent_changed);
       sw_hide.notify["active"].disconnect (hide_toggled);
@@ -580,6 +591,7 @@ namespace Plank {
 
       adj_iconsize.value = prefs.IconSize;
       adj_gapsize.value = prefs.GapSize;
+      adj_item_spacing.value = prefs.ItemSpacing;
       adj_offset.value = prefs.Offset;
       adj_zoom_percent.value = prefs.ZoomPercent;
       s_offset.sensitive = (prefs.Alignment == Gtk.Align.CENTER);

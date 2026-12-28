@@ -98,6 +98,12 @@
 			<summary>Gap Size</summary>
 			<description>The size of the gap between the dock and the screen edge, in pixels.</description>
 		</key>
+		<key name="item-spacing" type="i">
+			<range min="0" max="100"/>
+			<default>0</default>
+			<summary>Icon spacing</summary>
+			<description>Space to add between the dock's icons, on top of the theme's own, in pixels.</description>
+		</key>
 		<key name="items-alignment" enum='GtkAlignType'>
 			<default>'center'</default>
 			<summary>The alignment of dock items</summary>
