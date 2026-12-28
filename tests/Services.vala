@@ -119,6 +119,7 @@ namespace PlankTests {
     Test.add_func ("/Services/PressureCounter/partial_expiry", pressure_counter_partial_expiry);
     Test.add_func ("/Services/PressureCounter/wraparound_expiry", pressure_counter_wraparound_expiry);
     Test.add_func ("/Services/DockEdge/whole_edge", dock_edge_whole_edge);
+    Test.add_func ("/Services/DockZoom/spread", dock_zoom_spread_keeps_apart);
     Test.add_func ("/Services/DockZoom/room", dock_zoom_room_covers_reach);
     Test.add_func ("/Services/PreviewThumbnail/shape", preview_thumbnail_shape);
     Test.add_func ("/Services/PreviewThumbnail/inverse", preview_thumbnail_inverse);
@@ -1836,26 +1837,70 @@ namespace PlankTests {
     assert (point_at_dock_edge (Gtk.PositionType.LEFT, 1920, 1079, monitor, monitor, tall));
   }
 
+  void dock_zoom_spread_keeps_apart () {
+    // Enough space between the items for all of their growth
+    assert (dock_zoom_spread (34, 41, 6) == 0.0);
+    assert (dock_zoom_spread (48, 48, 6) == 0.0);
+    // None at all
+    assert (dock_zoom_spread (48, 96, 0) > 0.8);
+
+    int[] sizes = { 16, 34, 48, 128 };
+    int[] paddings = { 0, 3, 6, 12 };
+    double[] zooms = { 1.05, 1.21, 1.5, 2.0 };
+    foreach (var size in sizes) {
+      foreach (var padding in paddings) {
+        foreach (var zoom in zooms) {
+          var zoomed = (int) (size * zoom + 0.5);
+          var spread = dock_zoom_spread (size, zoomed, padding);
+          assert (spread >= 0.0 && spread <= 1.0);
+
+          // Two neighbors, with the cursor anywhere from one's center to the
+          // other's
+          var pitch = size + padding;
+          for (var cursor = 0; cursor <= pitch; cursor++) {
+            var gap = pitch + zoom_shift (cursor, size, zoomed, spread) + zoom_shift (pitch - cursor, size, zoomed, spread)
+                      - zoom_growth (cursor, size, zoomed) - zoom_growth (pitch - cursor, size, zoomed) - size;
+            // Icons twice their size with little between them overlap by a
+            // hair, as they do with the full spread
+            assert (gap > -0.05 * size);
+          }
+        }
+      }
+    }
+  }
+
+  // How far an item this far from the cursor moves, as the dock lays it out
+  double zoom_shift (int offset, int size, int zoomed, double spread) {
+    var p = double.min (1.0, (double) offset / zoomed);
+    return double.min (offset, zoomed) * ((double) zoomed / size - 1.0) * spread * (1.0 - p / 3.0);
+  }
+
+  // How far it grows on each side
+  double zoom_growth (int offset, int size, int zoomed) {
+    var p = double.min (1.0, (double) offset / zoomed);
+    return size / 2.0 * ((double) zoomed / size - 1.0) * (1.0 - p * p);
+  }
+
   void dock_zoom_room_covers_reach () {
-    assert (dock_zoom_room (48, 48) == 0);
-    assert (dock_zoom_room (0, 0) == 0);
+    assert (dock_zoom_room (48, 48, 1.0) == 0);
+    assert (dock_zoom_room (0, 0, 1.0) == 0);
 
     // The room holds the furthest reach at any cursor offset, with no more
     // than a pixel to spare
     int[] sizes = { 16, 34, 48, 128 };
     double[] zooms = { 1.05, 1.21, 1.5, 2.0, 4.0 };
+    double[] spreads = { 0.0, 0.3, 1.0 };
     foreach (var size in sizes) {
       foreach (var zoom in zooms) {
-        var zoomed = (int) (size * zoom + 0.5);
-        var z = (double) zoomed / size;
-        double reach = 0.0;
-        for (var offset = 0; offset <= zoomed; offset++) {
-          var p = (double) offset / zoomed;
-          reach = double.max (reach, offset * (z - 1.0) * (1.0 - p / 3.0) + size / 2.0 * (z - 1.0) * (1.0 - p * p));
+        foreach (var spread in spreads) {
+          var zoomed = (int) (size * zoom + 0.5);
+          double reach = 0.0;
+          for (var offset = 0; offset <= zoomed; offset++)
+            reach = double.max (reach, zoom_shift (offset, size, zoomed, spread) + zoom_growth (offset, size, zoomed));
+          var room = dock_zoom_room (size, zoomed, spread);
+          assert (room >= reach - 0.001);
+          assert (room < reach + 1.1);
         }
-        var room = dock_zoom_room (size, zoomed);
-        assert (room >= reach - 0.001);
-        assert (room < reach + 1.1);
       }
     }
   }

@@ -253,25 +253,56 @@ namespace Plank {
   }
 
   /**
+   * How much of the full spread zoomed items need to make way for each
+   * other. Items grow where they are, and the space between them takes up
+   * their growth first; only what doesn't fit moves them apart, so with a
+   * small zoom they don't slide along the dock at all. Two neighbors are
+   * tightest with the cursor halfway between them. Pure math, testable in
+   * isolation.
+   *
+   * @param size the icon size
+   * @param zoomed_size the icon size with the whole zoom
+   * @param padding the space between two items
+   * @return the part of the full spread to use, from 0 to 1
+   */
+  public static double dock_zoom_spread (int size, int zoomed_size, int padding) {
+    if (size <= 0 || zoomed_size <= size)
+      return 0.0;
+
+    // Both neighbors are at the part p of a zoomed icon's length
+    double p = double.max (0.0, (size + padding) / (2.0 * zoomed_size));
+    if (p <= 0.0 || p >= 1.0)
+      return (p >= 1.0 ? 0.0 : 1.0);
+
+    double zoom = (double) zoomed_size / size;
+    double growth = size * (zoom - 1.0) * (1.0 - p * p);
+    double full_spread = 2.0 * zoomed_size * (zoom - 1.0) * p * (1.0 - p / 3.0);
+
+    return double.max (0.0, double.min (1.0, (growth - padding) / full_spread));
+  }
+
+  /**
    * How far a zoomed item at the end of the dock reaches past where it ends
    * without zoom, at most, for any place of the cursor. Items within a zoomed
    * icon's length of the cursor grow and move away from it, as laid out in
    * PositionManager.update_draw_values (): at the part p of that length, one
-   * moves by zoomed_size * (zoom - 1) * (p - p^2 / 3) and grows on each side
-   * by size / 2 * (zoom - 1) * (1 - p^2), which add up to the most where
-   * their slope is zero. Pure math, testable in isolation.
+   * moves by spread * zoomed_size * (zoom - 1) * (p - p^2 / 3) and grows on
+   * each side by size / 2 * (zoom - 1) * (1 - p^2), which add up to the most
+   * where their slope is zero. Pure math, testable in isolation.
    *
    * @param size the icon size
    * @param zoomed_size the icon size with the whole zoom
+   * @param spread the part of the full spread, see dock_zoom_spread ()
    * @return the space to keep at each end of the dock
    */
-  public static int dock_zoom_room (int size, int zoomed_size) {
+  public static int dock_zoom_room (int size, int zoomed_size, double spread) {
     if (size <= 0 || zoomed_size <= size)
       return 0;
 
     double zoom = (double) zoomed_size / size;
-    double p = double.min (1.0, zoomed_size / (2.0 * zoomed_size / 3.0 + size));
-    double reach = (zoom - 1.0) * (zoomed_size * (p - p * p / 3.0) + size / 2.0 * (1.0 - p * p));
+    double spread_size = spread * zoomed_size;
+    double p = double.min (1.0, spread_size / (2.0 * spread_size / 3.0 + size));
+    double reach = (zoom - 1.0) * (spread_size * (p - p * p / 3.0) + size / 2.0 * (1.0 - p * p));
 
     return (int) Math.ceil (reach);
   }

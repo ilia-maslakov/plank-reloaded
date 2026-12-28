@@ -774,8 +774,13 @@ namespace Plank {
 
     void draw_item (Cairo.Context cr, DockItem item, DockItemDrawValue draw_value, int64 frame_time) {
       unowned PositionManager position_manager = controller.position_manager;
-      var icon_size = (int) draw_value.icon_size * window_scale_factor;
       var position = position_manager.Position;
+
+      // A zooming icon is scaled from the one of the whole zoom, to its exact
+      // size and place. Rounding them to pixels makes it shake as the cursor
+      // moves, and an icon for every size on the way has to be loaded first
+      var zooming = is_zooming (draw_value);
+      var icon_size = (zooming ? position_manager.ZoomIconSize : (int) Math.round (draw_value.icon_size)) * window_scale_factor;
 
       // load the icon
 #if BENCHMARK
@@ -800,7 +805,7 @@ namespace Plank {
         var base_surface = get_item_surface (item, icon_size);
 
         // Reuse scratch surface if possible, otherwise create/resize it
-        if (scratch_surface == null || scratch_surface_size < icon_size) {
+        if (scratch_surface == null || scratch_surface_size != icon_size) {
           scratch_surface = new Surface.with_surface (icon_size, icon_size, base_surface);
           scratch_surface_size = icon_size;
         }
@@ -862,26 +867,49 @@ namespace Plank {
         cr.scale (1.0 / window_scale_factor, 1.0 / window_scale_factor);
       }
 
-      var draw_region = draw_value.draw_region;
-      cr.set_source_surface (icon_surface.Internal, draw_region.x * window_scale_factor, draw_region.y * window_scale_factor);
-      if (draw_value.opacity < 1.0)
-        cr.paint_with_alpha (draw_value.opacity);
-      else
-        cr.paint ();
+      if (zooming) {
+        paint_scaled (cr, icon_surface, draw_value.center, draw_value.icon_size * window_scale_factor, icon_size, draw_value.opacity);
+      } else {
+        var draw_region = draw_value.draw_region;
+        cr.set_source_surface (icon_surface.Internal, draw_region.x * window_scale_factor, draw_region.y * window_scale_factor);
+        if (draw_value.opacity < 1.0)
+          cr.paint_with_alpha (draw_value.opacity);
+        else
+          cr.paint ();
+      }
       if (window_scale_factor > 1)
         cr.restore ();
 
       // draw indicators
       if (draw_value.show_indicator)
-        draw_indicator_state (cr, draw_value.hover_region, item.Indicator, item.State);
+        draw_indicator_state (cr, draw_value.center, item.Indicator, item.State);
+    }
+
+    // Whether an icon is between its normal size and the whole zoom, or at
+    // it. An icon at its normal size is drawn as it is, on whole pixels
+    static bool is_zooming (DockItemDrawValue draw_value) {
+      return (draw_value.zoom > 1.0);
+    }
+
+    // Paints a square surface around a center at any size, in device pixels
+    void paint_scaled (Cairo.Context cr, Surface surface, PointD center, double size, int surface_size, double opacity) {
+      cr.save ();
+      cr.translate (center.x * window_scale_factor - size / 2.0, center.y * window_scale_factor - size / 2.0);
+      cr.scale (size / surface_size, size / surface_size);
+      cr.set_source_surface (surface.Internal, 0, 0);
+      cr.paint_with_alpha (opacity);
+      cr.restore ();
     }
 
     void draw_item_shadow (Cairo.Context cr, DockItem item, DockItemDrawValue draw_value) {
       var scaled_icon_size = draw_value.icon_size / 10.0;
       var shadow_size = theme.IconShadowSize * scaled_icon_size;
 
-      // Inflate size to fit shadow
-      var icon_size = (int) (draw_value.icon_size + 2 * shadow_size) * window_scale_factor;
+      // Inflate size to fit shadow, and scale a zooming icon's shadow from
+      // that of the whole zoom, like the icon
+      var zooming = is_zooming (draw_value);
+      var full_size = (zooming ? controller.position_manager.ZoomIconSize : draw_value.icon_size);
+      var icon_size = (int) (full_size * (1.0 + 2 * theme.IconShadowSize / 10.0)) * window_scale_factor;
 
       // load and draw the icon shadow
       Surface? icon_shadow_surface = null;
@@ -893,13 +921,17 @@ namespace Plank {
           cr.save ();
           cr.scale (1.0 / window_scale_factor, 1.0 / window_scale_factor);
         }
-        var draw_region = draw_value.draw_region;
         cr.set_operator (Cairo.Operator.OVER);
-        cr.set_source_surface (icon_shadow_surface.Internal, (draw_region.x - shadow_size) * window_scale_factor, (draw_region.y - shadow_size) * window_scale_factor);
-        if (draw_value.opacity < 1.0)
-          cr.paint_with_alpha (draw_value.opacity);
-        else
-          cr.paint ();
+        if (zooming) {
+          paint_scaled (cr, icon_shadow_surface, draw_value.center, (draw_value.icon_size + 2 * shadow_size) * window_scale_factor, icon_size, draw_value.opacity);
+        } else {
+          var draw_region = draw_value.draw_region;
+          cr.set_source_surface (icon_shadow_surface.Internal, (draw_region.x - shadow_size) * window_scale_factor, (draw_region.y - shadow_size) * window_scale_factor);
+          if (draw_value.opacity < 1.0)
+            cr.paint_with_alpha (draw_value.opacity);
+          else
+            cr.paint ();
+        }
         if (window_scale_factor > 1)
           cr.restore ();
       }
@@ -932,11 +964,10 @@ namespace Plank {
     Surface draw_item_background (int width, int height, Surface model, DockItem item) {
       unowned PositionManager position_manager = controller.position_manager;
 
-      var draw_value = position_manager.get_draw_value_for_item (item);
-      var scaled_icon_size = draw_value.icon_size / 10.0;
-      var shadow_size = theme.IconShadowSize * scaled_icon_size * window_scale_factor;
-
-      var icon_size = (int) draw_value.icon_size * window_scale_factor;
+      // The icon inside a surface of this size, which draw_item_shadow ()
+      // inflated for the shadow around it
+      var icon_size = (int) Math.round (width / (1.0 + 2 * theme.IconShadowSize / 10.0));
+      var shadow_size = (width - icon_size) / 2.0;
       var icon_surface = item.get_surface (icon_size, icon_size, model);
 
       Logger.verbose ("DockItem.draw_icon_with_shadow (width = %i, height = %i, shadow_size = %i)", width, height, shadow_size);
@@ -968,7 +999,7 @@ namespace Plank {
       return surface;
     }
 
-    void draw_indicator_state (Cairo.Context cr, Gdk.Rectangle item_rect, IndicatorState indicator_state, ItemState item_state) {
+    void draw_indicator_state (Cairo.Context cr, PointD center, IndicatorState indicator_state, ItemState item_state) {
       if (indicator_state == IndicatorState.NONE || theme.IndicatorSize <= 0)
         return;
 
@@ -993,20 +1024,20 @@ namespace Plank {
       switch (position_manager.Position) {
       default:
       case Gtk.PositionType.BOTTOM:
-        x = item_rect.x + item_rect.width / 2.0 - indicator_surface.Width / 2.0;
+        x = center.x - indicator_surface.Width / 2.0;
         y = item_buffer.Height - theme.get_bottom_offset () - indicator_surface.Height;
         break;
       case Gtk.PositionType.TOP:
-        x = item_rect.x + item_rect.width / 2.0 - indicator_surface.Width / 2.0;
+        x = center.x - indicator_surface.Width / 2.0;
         y = theme.get_bottom_offset ();
         break;
       case Gtk.PositionType.LEFT:
         x = theme.get_bottom_offset ();
-        y = item_rect.y + item_rect.height / 2.0 - indicator_surface.Height / 2.0;
+        y = center.y - indicator_surface.Height / 2.0;
         break;
       case Gtk.PositionType.RIGHT:
         x = item_buffer.Width - theme.get_bottom_offset () - indicator_surface.Width;
-        y = item_rect.y + item_rect.height / 2.0 - indicator_surface.Height / 2.0;
+        y = center.y - indicator_surface.Height / 2.0;
         break;
       }
 

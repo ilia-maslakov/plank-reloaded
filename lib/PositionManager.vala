@@ -960,8 +960,7 @@ namespace Plank {
 
       IconSize = int.min (MaxIconSize, prefs.IconSize);
       GapSize = prefs.GapSize;
-      ZoomPercent = (screen_is_composited ? prefs.ZoomPercent / 100.0 : 1.0);
-      ZoomIconSize = (screen_is_composited && prefs.ZoomEnabled ? (int) Math.round (IconSize * ZoomPercent) : IconSize);
+      update_zoom_size ();
 
       var scaled_icon_size = IconSize / 10.0;
 
@@ -997,11 +996,22 @@ namespace Plank {
         extra_hide_offset = 0;
     }
 
-    void prefs_zoom_changed () {
+    // The whole zoom ends on an even icon size, as the normal one is, so an
+    // icon at its largest sits on whole pixels around its center and is sharp
+    void update_zoom_size () {
       unowned DockPreferences prefs = controller.prefs;
 
       ZoomPercent = (screen_is_composited ? prefs.ZoomPercent / 100.0 : 1.0);
-      ZoomIconSize = (screen_is_composited && prefs.ZoomEnabled ? (int) Math.round (IconSize * ZoomPercent) : IconSize);
+      ZoomIconSize = IconSize;
+
+      if (screen_is_composited && prefs.ZoomEnabled) {
+        ZoomIconSize = (int) Math.round (IconSize * ZoomPercent / 2.0) * 2;
+        ZoomPercent = (double) ZoomIconSize / IconSize;
+      }
+    }
+
+    void prefs_zoom_changed () {
+      update_zoom_size ();
 
       freeze_notify ();
 
@@ -1082,7 +1092,7 @@ namespace Plank {
       if (Alignment == Gtk.Align.FILL)
         return 0;
 
-      return dock_zoom_room (IconSize, ZoomIconSize);
+      return dock_zoom_room (IconSize, ZoomIconSize, dock_zoom_spread (IconSize, ZoomIconSize, ItemPadding));
     }
 
     void update_dimensions () {
@@ -1479,6 +1489,7 @@ namespace Plank {
       bool no_zoom_active = (zoom_in_percent == 1.0 && !expand_for_drop);
       double static_center_height = icon_size / 2.0;
       bool is_horizontal = is_horizontal_dock ();
+      double zoom_spread = dock_zoom_spread (icon_size, ZoomIconSize, ItemPadding);
 
       for (int idx = 0; idx < items.size; idx++) {
         unowned DockItem item = items[idx];
@@ -1538,7 +1549,7 @@ namespace Plank {
             }
             offset *= zoom_in_progress / zoom_adjust;
           } else {
-            offset *= zoom_in_percent - 1.0;
+            offset *= (zoom_in_percent - 1.0) * zoom_spread;
           }
           offset *= 1.0 - offset_percent / 3.0;
 
@@ -1566,7 +1577,7 @@ namespace Plank {
             center_position = Math.round (center_position);
 
           val.zoom = zoom;
-          val.icon_size = Math.round (zoom * icon_size);
+          val.icon_size = zoom * icon_size;
         }
 
         val.center = { center_position, zoomed_center_height };
@@ -1647,8 +1658,8 @@ namespace Plank {
 
       return { (int) Math.round (val.center.x - width / 2.0),
                (int) Math.round (val.center.y - height / 2.0),
-               (int) width,
-               (int) height };
+               (int) Math.round (width),
+               (int) Math.round (height) };
     }
 
     /**
@@ -1718,8 +1729,8 @@ namespace Plank {
 
       rect = { (int) Math.round (val.center.x - width / 2.0),
                (int) Math.round (val.center.y - height / 2.0),
-               (int) width,
-               (int) height };
+               (int) Math.round (width),
+               (int) Math.round (height) };
 
       // Apply static padding
       switch (Position) {
