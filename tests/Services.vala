@@ -118,6 +118,7 @@ namespace PlankTests {
     Test.add_func ("/Services/PressureCounter/wraparound", pressure_counter_wraparound);
     Test.add_func ("/Services/PressureCounter/partial_expiry", pressure_counter_partial_expiry);
     Test.add_func ("/Services/PressureCounter/wraparound_expiry", pressure_counter_wraparound_expiry);
+    Test.add_func ("/Services/DockEdge/whole_edge", dock_edge_whole_edge);
     Test.add_func ("/Services/PreviewThumbnail/shape", preview_thumbnail_shape);
     Test.add_func ("/Services/PreviewThumbnail/inverse", preview_thumbnail_inverse);
     Test.add_func ("/Services/PreviewSpace/edges", preview_space_edges);
@@ -1813,6 +1814,26 @@ namespace PlankTests {
   //
   // Window preview geometry tests
   //
+
+  void dock_edge_whole_edge () {
+    Gdk.Rectangle monitor = { 1920, 0, 1920, 1080 };
+
+    Gdk.Rectangle bottom = { 2680, 1030, 400, 40 };
+    var wide = stretch_along_edge (Gtk.PositionType.BOTTOM, bottom, monitor);
+    assert (wide.y == 1030 && wide.height == 40);
+    assert (!point_at_dock_edge (Gtk.PositionType.BOTTOM, 1920, 1079, monitor, monitor, bottom));
+    assert (point_at_dock_edge (Gtk.PositionType.BOTTOM, 1920, 1079, monitor, monitor, wide));
+    assert (point_at_dock_edge (Gtk.PositionType.BOTTOM, 3839, 1079, monitor, monitor, wide));
+    // Not the edge of the monitor next to it, nor away from the edge
+    assert (!point_at_dock_edge (Gtk.PositionType.BOTTOM, 1919, 1079, monitor, monitor, wide));
+    assert (!point_at_dock_edge (Gtk.PositionType.BOTTOM, 1920, 1078, monitor, monitor, wide));
+
+    Gdk.Rectangle left = { 1930, 340, 40, 400 };
+    var tall = stretch_along_edge (Gtk.PositionType.LEFT, left, monitor);
+    assert (tall.x == 1930 && tall.width == 40);
+    assert (point_at_dock_edge (Gtk.PositionType.LEFT, 1920, 0, monitor, monitor, tall));
+    assert (point_at_dock_edge (Gtk.PositionType.LEFT, 1920, 1079, monitor, monitor, tall));
+  }
 
   void preview_thumbnail_shape () {
     // Thumbnails take the monitor's shape, rounding down

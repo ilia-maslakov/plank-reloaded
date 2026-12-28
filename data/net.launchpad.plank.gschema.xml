@@ -177,6 +177,11 @@
 			<summary>Show window previews when items are hovered</summary>
 			<description>If true, hovering an application's dock item shows previews of its windows instead of a tooltip.</description>
 		</key>
+		<key name="reveal-whole-edge" type="b">
+			<default>false</default>
+			<summary>Reveal the dock from its whole screen edge</summary>
+			<description>If true, a hidden dock shows when the pointer reaches any part of the monitor's edge it is on, not only the part it covers.</description>
+		</key>
 		<key name="show-dock-item" type="b">
 			<default>false</default>
 			<summary>Show the item for the dock itself</summary>

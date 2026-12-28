@@ -2496,6 +2496,21 @@ namespace Plank {
       }
     }
 
+    /**
+     * The dock's region as the edge that reveals it sees it: the static dock
+     * region, stretched along the whole of the dock's monitor when the dock
+     * is set to show from its whole edge.
+     *
+     * @return the region whose stretch of the edge reveals the dock
+     */
+    internal Gdk.Rectangle get_reveal_region () {
+      var region = get_static_dock_region ();
+      if (!controller.prefs.RevealWholeEdge)
+        return region;
+
+      return stretch_along_edge (Position, region, get_raw_monitor_geometry ());
+    }
+
 #if HAVE_BARRIERS
     public Gdk.Rectangle get_barrier () {
       // Before the window is realized there is no Gdk.Window to read the
@@ -2504,7 +2519,7 @@ namespace Plank {
       if (window != null)
         window_scale_factor = window.get_scale_factor ();
 
-      var barrier = dock_barrier_line (Position, monitor_geo, get_static_dock_region ());
+      var barrier = dock_barrier_line (Position, monitor_geo, get_reveal_region ());
       barrier.x *= window_scale_factor;
       barrier.y *= window_scale_factor;
       barrier.width *= window_scale_factor;

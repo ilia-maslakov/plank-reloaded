@@ -229,6 +229,30 @@ namespace Plank {
   }
 
   /**
+   * A dock's rectangle stretched along its edge to the whole length of its
+   * monitor, keeping its place across it. Pure math, testable in isolation.
+   *
+   * @param position the dock position
+   * @param dock_rect the visible dock
+   * @param raw_monitor the whole monitor the dock is on
+   * @return the stretched rectangle
+   */
+  public static Gdk.Rectangle stretch_along_edge (Gtk.PositionType position, Gdk.Rectangle dock_rect,
+                                                  Gdk.Rectangle raw_monitor) {
+    var rect = dock_rect;
+
+    if (position == Gtk.PositionType.TOP || position == Gtk.PositionType.BOTTOM) {
+      rect.x = raw_monitor.x;
+      rect.width = raw_monitor.width;
+    } else {
+      rect.y = raw_monitor.y;
+      rect.height = raw_monitor.height;
+    }
+
+    return rect;
+  }
+
+  /**
    * The height of a window preview's thumbnail, which takes the shape of
    * the dock's monitor: the shape of a fullscreen window, and close to that
    * of a maximized one. Pure math, testable in isolation.

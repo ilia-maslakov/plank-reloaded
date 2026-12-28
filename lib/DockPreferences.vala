@@ -105,6 +105,9 @@ namespace Plank {
     [Description (nick = "pressure-reveal", blurb = "Whether to use pressure-based revealing of the dock if the support is available.")]
     public bool PressureReveal { get; set; }
 
+    [Description (nick = "reveal-whole-edge", blurb = "Whether a hidden dock shows from any part of the monitor's edge it is on, rather than only the part it covers.")]
+    public bool RevealWholeEdge { get; set; }
+
     [Description (nick = "pinned-only", blurb = "Whether to show only pinned applications. Useful for running more then one dock.")]
     public bool PinnedOnly { get; set; }
 

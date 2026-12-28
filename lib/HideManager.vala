@@ -316,6 +316,7 @@ namespace Plank {
         });
         break;
       case "PressureReveal":
+      case "RevealWholeEdge":
 #if HAVE_BARRIERS
         update_barrier ();
 #endif
@@ -582,13 +583,14 @@ namespace Plank {
     // Whether the dock polls its edge for the pointer while hidden. A gapless
     // dock already sees the pointer at its edge through its own input
     // region, so it only needs the poll for a panel between that edge and
-    // the monitor's, or for a monitor past it
+    // the monitor's, for a monitor past it, or for the rest of its edge
     bool edge_poll_applies () {
       unowned PositionManager position_manager = controller.position_manager;
 
       return controller.prefs.HideMode != HideType.NONE
              && !pressure_reveals ()
              && (controller.prefs.GapSize > 0
+                 || controller.prefs.RevealWholeEdge
                  || band_past_dock_area (position_manager.Position, position_manager.get_monitor_geometry (),
                                          position_manager.get_raw_monitor_geometry ())
                  || any_monitor_past_dock_edge ());
@@ -690,7 +692,7 @@ namespace Plank {
 
       return point_in_dock_keep_area (position_manager.Position, x, y,
                                       position_manager.get_raw_monitor_geometry (),
-                                      position_manager.get_static_dock_region ())
+                                      position_manager.get_reveal_region ())
              || on_monitor_past_dock_edge (x, y);
     }
 
@@ -705,7 +707,7 @@ namespace Plank {
       return point_at_dock_edge (position_manager.Position, pointer_x, pointer_y,
                                  position_manager.get_monitor_geometry (),
                                  position_manager.get_raw_monitor_geometry (),
-                                 position_manager.get_static_dock_region ())
+                                 position_manager.get_reveal_region ())
              || on_monitor_past_dock_edge (pointer_x, pointer_y);
     }
 

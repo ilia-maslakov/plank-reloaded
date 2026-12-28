@@ -854,6 +854,37 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
               </packing>
             </child>
             <child>
+              <object class="GtkLabel" id="l_reveal_whole_edge">
+                <property name="visible">True</property>
+                <property name="can_focus">False</property>
+                <property name="halign">end</property>
+                <property
+                  name="label"
+                  translatable="yes"
+                >Reveal from Whole Edge:</property>
+              </object>
+              <packing>
+                <property name="left_attach">0</property>
+                <property name="top_attach">11</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkSwitch" id="sw_reveal_whole_edge">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property
+                  name="tooltip_text"
+                  translatable="yes"
+                >Show the hidden dock when the pointer reaches any part of its screen edge</property>
+                <property name="halign">start</property>
+                <property name="valign">center</property>
+              </object>
+              <packing>
+                <property name="left_attach">1</property>
+                <property name="top_attach">11</property>
+              </packing>
+            </child>
+            <child>
               <object class="GtkLabel" id="l_lock_items">
                 <property name="visible">True</property>
                 <property name="can_focus">False</property>

@@ -103,6 +103,8 @@ namespace Plank {
     [GtkChild]
     unowned Gtk.Switch sw_pressure_reveal;
     [GtkChild]
+    unowned Gtk.Switch sw_reveal_whole_edge;
+    [GtkChild]
     unowned Gtk.Switch sw_zoom_enabled;
     [GtkChild]
     unowned Gtk.Switch sw_bring_to_workspace;
@@ -221,6 +223,9 @@ namespace Plank {
       case "PressureReveal":
         sw_pressure_reveal.set_active (prefs.PressureReveal);
         break;
+      case "RevealWholeEdge":
+        sw_reveal_whole_edge.set_active (prefs.RevealWholeEdge);
+        break;
       case "Theme":
         var pos = 0;
         foreach (unowned string theme in Plank.Theme.get_theme_list ()) {
@@ -289,12 +294,14 @@ namespace Plank {
         sp_hide_delay.sensitive = true;
         sp_unhide_delay.sensitive = true;
         sw_pressure_reveal.sensitive = true;
+        sw_reveal_whole_edge.sensitive = true;
       } else {
         prefs.HideMode = HideType.NONE;
         cb_hidemode.sensitive = false;
         sp_hide_delay.sensitive = false;
         sp_unhide_delay.sensitive = false;
         sw_pressure_reveal.sensitive = false;
+        sw_reveal_whole_edge.sensitive = false;
       }
     }
 
@@ -357,6 +364,10 @@ namespace Plank {
 
     void anchor_files_toggled (GLib.Object widget, ParamSpec param) {
       prefs.AnchorFiles = ((Gtk.Switch) widget).get_active ();
+    }
+
+    void reveal_whole_edge_toggled (GLib.Object widget, ParamSpec param) {
+      prefs.RevealWholeEdge = ((Gtk.Switch) widget).get_active ();
     }
 
     void pressure_reveal_toggled (GLib.Object widget, ParamSpec param) {
@@ -499,6 +510,7 @@ namespace Plank {
       sw_anchor_docklets.notify["active"].connect (anchor_docklets_toggled);
       sw_anchor_files.notify["active"].connect (anchor_files_toggled);
       sw_pressure_reveal.notify["active"].connect (pressure_reveal_toggled);
+      sw_reveal_whole_edge.notify["active"].connect (reveal_whole_edge_toggled);
       sw_zoom_enabled.notify["active"].connect (zoom_enabled_toggled);
       cb_alignment.changed.connect (alignment_changed);
       cb_items_alignment.changed.connect (items_alignment_changed);
@@ -538,6 +550,7 @@ namespace Plank {
       sw_anchor_docklets.notify["active"].disconnect (anchor_docklets_toggled);
       sw_anchor_files.notify["active"].disconnect (anchor_files_toggled);
       sw_pressure_reveal.notify["active"].disconnect (pressure_reveal_toggled);
+      sw_reveal_whole_edge.notify["active"].disconnect (reveal_whole_edge_toggled);
       sw_zoom_enabled.notify["active"].disconnect (zoom_enabled_toggled);
       cb_alignment.changed.disconnect (alignment_changed);
       cb_items_alignment.changed.disconnect (items_alignment_changed);
@@ -601,6 +614,7 @@ namespace Plank {
       sw_anchor_docklets.set_active (prefs.AnchorDocklets);
       sw_anchor_files.set_active (prefs.AnchorFiles);
       sw_pressure_reveal.set_active (prefs.PressureReveal);
+      sw_reveal_whole_edge.set_active (prefs.RevealWholeEdge);
       sw_zoom_enabled.set_active (prefs.ZoomEnabled);
       cb_alignment.active_id = ((int) prefs.Alignment).to_string ();
       cb_items_alignment.active_id = ((int) prefs.ItemsAlignment).to_string ();
