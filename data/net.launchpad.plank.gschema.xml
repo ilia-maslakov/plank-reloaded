@@ -164,7 +164,7 @@
 		<key name="preview-on-click" type="b">
 			<default>false</default>
 			<summary>Show window previews when items are clicked</summary>
-			<description>If true, and window previews are shown, clicking an application's dock item shows them instead of hovering it, and clicking it again activates the application.</description>
+			<description>If true, and window previews are shown, clicking an application's dock item shows them instead of hovering it, and clicking it again closes them.</description>
 		</key>
 		<key name="preview-size" type="i">
 			<range min="64" max="640"/>

@@ -138,6 +138,11 @@ namespace Plank {
       if (open && (item == null || item == shown_item))
         return (item != null);
 
+      // Previews that open on a click only move to another item on a click
+      // too, and until then it has no tooltip to cover them
+      if (open && controller.prefs.PreviewOnClick)
+        return true;
+
       var app_item = (item as ApplicationDockItem);
       var has_previews = (app_item != null && can_show () && !app_item.get_window_list ().is_empty);
 

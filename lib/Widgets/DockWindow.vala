@@ -211,12 +211,14 @@ namespace Plank {
         // The user made a choice so hide tooltip to avoid obstructing anything
         controller.hover.hide ();
 
-        // Previews set to show on a click take the first one, and the next
-        // click on the same item reaches it. Other buttons and a click that
-        // launches a new instance always reach it
+        // Previews set to show on a click take it: the first one opens them
+        // and the next one on the same item only closes them, which has
+        // happened above. Other buttons and a click that launches a new
+        // instance always reach the item
         var button = PopupButton.from_event_button (event);
         if (button == PopupButton.LEFT && (event.state & Gdk.ModifierType.CONTROL_MASK) == 0
-            && HoveredItem != previewed_item && controller.preview_manager.item_clicked (HoveredItem)) {
+            && ((controller.prefs.PreviewOnClick && previewed_item != null && HoveredItem == previewed_item)
+                || controller.preview_manager.item_clicked (HoveredItem))) {
           // A tooltip still waiting to show would cover the previews
           if (hover_reposition_timer_id > 0U) {
             GLib.Source.remove (hover_reposition_timer_id);
