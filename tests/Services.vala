@@ -119,6 +119,7 @@ namespace PlankTests {
     Test.add_func ("/Services/PressureCounter/partial_expiry", pressure_counter_partial_expiry);
     Test.add_func ("/Services/PressureCounter/wraparound_expiry", pressure_counter_wraparound_expiry);
     Test.add_func ("/Services/DockEdge/whole_edge", dock_edge_whole_edge);
+    Test.add_func ("/Services/DockZoom/room", dock_zoom_room_covers_reach);
     Test.add_func ("/Services/PreviewThumbnail/shape", preview_thumbnail_shape);
     Test.add_func ("/Services/PreviewThumbnail/inverse", preview_thumbnail_inverse);
     Test.add_func ("/Services/PreviewSpace/edges", preview_space_edges);
@@ -1833,6 +1834,30 @@ namespace PlankTests {
     assert (tall.x == 1930 && tall.width == 40);
     assert (point_at_dock_edge (Gtk.PositionType.LEFT, 1920, 0, monitor, monitor, tall));
     assert (point_at_dock_edge (Gtk.PositionType.LEFT, 1920, 1079, monitor, monitor, tall));
+  }
+
+  void dock_zoom_room_covers_reach () {
+    assert (dock_zoom_room (48, 48) == 0);
+    assert (dock_zoom_room (0, 0) == 0);
+
+    // The room holds the furthest reach at any cursor offset, with no more
+    // than a pixel to spare
+    int[] sizes = { 16, 34, 48, 128 };
+    double[] zooms = { 1.05, 1.21, 1.5, 2.0, 4.0 };
+    foreach (var size in sizes) {
+      foreach (var zoom in zooms) {
+        var zoomed = (int) (size * zoom + 0.5);
+        var z = (double) zoomed / size;
+        double reach = 0.0;
+        for (var offset = 0; offset <= zoomed; offset++) {
+          var p = (double) offset / zoomed;
+          reach = double.max (reach, offset * (z - 1.0) * (1.0 - p / 3.0) + size / 2.0 * (z - 1.0) * (1.0 - p * p));
+        }
+        var room = dock_zoom_room (size, zoomed);
+        assert (room >= reach - 0.001);
+        assert (room < reach + 1.1);
+      }
+    }
   }
 
   void preview_thumbnail_shape () {

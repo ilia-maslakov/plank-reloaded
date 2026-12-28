@@ -253,6 +253,30 @@ namespace Plank {
   }
 
   /**
+   * How far a zoomed item at the end of the dock reaches past where it ends
+   * without zoom, at most, for any place of the cursor. Items within a zoomed
+   * icon's length of the cursor grow and move away from it, as laid out in
+   * PositionManager.update_draw_values (): at the part p of that length, one
+   * moves by zoomed_size * (zoom - 1) * (p - p^2 / 3) and grows on each side
+   * by size / 2 * (zoom - 1) * (1 - p^2), which add up to the most where
+   * their slope is zero. Pure math, testable in isolation.
+   *
+   * @param size the icon size
+   * @param zoomed_size the icon size with the whole zoom
+   * @return the space to keep at each end of the dock
+   */
+  public static int dock_zoom_room (int size, int zoomed_size) {
+    if (size <= 0 || zoomed_size <= size)
+      return 0;
+
+    double zoom = (double) zoomed_size / size;
+    double p = double.min (1.0, zoomed_size / (2.0 * zoomed_size / 3.0 + size));
+    double reach = (zoom - 1.0) * (zoomed_size * (p - p * p / 3.0) + size / 2.0 * (1.0 - p * p));
+
+    return (int) Math.ceil (reach);
+  }
+
+  /**
    * The height of a window preview's thumbnail, which takes the shape of
    * the dock's monitor: the shape of a fullscreen window, and close to that
    * of a maximized one. Pure math, testable in isolation.

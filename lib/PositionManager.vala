@@ -1054,7 +1054,7 @@ namespace Plank {
       unowned DockPreferences prefs = controller.prefs;
 
       // Check if the dock is oversized and doesn't fit the targeted screen-edge
-      var width = get_items_width (controller.VisibleItems) + 2 * HorizPadding + 4 * LineWidth;
+      var width = get_items_width (controller.VisibleItems) + 2 * get_zoom_room () + 2 * HorizPadding + 4 * LineWidth;
       var max_width = (is_horizontal_dock () ? monitor_geo.width : monitor_geo.height);
       var step_size = int.max (1, (int) (Math.fabs (width - max_width) / controller.VisibleItems.size));
 
@@ -1073,6 +1073,16 @@ namespace Plank {
 
       update_caches (theme);
       update_max_icon_size (theme);
+    }
+
+    // The space kept at each end of the dock for zoomed items to spread into,
+    // so the dock itself never changes its size as they zoom. A dock that
+    // fills its edge has nowhere to grow
+    int get_zoom_room () {
+      if (Alignment == Gtk.Align.FILL)
+        return 0;
+
+      return dock_zoom_room (IconSize, ZoomIconSize);
     }
 
     void update_dimensions () {
@@ -1096,7 +1106,7 @@ namespace Plank {
       case Gtk.Align.START:
       case Gtk.Align.END:
       case Gtk.Align.CENTER:
-        width = get_items_width (controller.VisibleItems) + 2 * HorizPadding + 4 * LineWidth;
+        width = get_items_width (controller.VisibleItems) + 2 * get_zoom_room () + 2 * HorizPadding + 4 * LineWidth;
         break;
       case Gtk.Align.FILL:
         if (is_horizontal_dock ())
@@ -1172,9 +1182,9 @@ namespace Plank {
         cursor_region.union (hover_region, out cursor_region);
       }
 
-      // Zoomed icons widen the dock past its static region, and all of the
-      // dock that is drawn has to count, not only the hovered item, or the
-      // pointer would leave the dock on the space next to its last icon
+      // The background can be drawn wider than the static region, and all of
+      // the dock that is drawn has to count, not only the hovered item, or
+      // the pointer would leave the dock on the space next to its last icon
       if (is_horizontal_dock () && background_rect.width > 0) {
         var end = int.max (cursor_region.x + cursor_region.width, background_rect.x + background_rect.width);
         cursor_region.x = int.min (cursor_region.x, background_rect.x);
@@ -1423,9 +1433,9 @@ namespace Plank {
         }
       } else {
         if (is_horizontal_dock ())
-          center_x += static_dock_region.x;
+          center_x += static_dock_region.x + get_zoom_room ();
         else
-          center_x += static_dock_region.y;
+          center_x += static_dock_region.y + get_zoom_room ();
       }
 
       PointD center = { Math.floor (center_x), Math.floor (center_y) };
@@ -1458,8 +1468,8 @@ namespace Plank {
       }
 
       // Past the center of the first or last item, the zoom stays anchored to
-      // it. Items move away from the cursor, so otherwise the end of the dock
-      // would shrink back from under a cursor heading for the space there
+      // it. Items move away from the cursor, so otherwise the last one would
+      // slip away and shrink as the cursor heads for the space next to it
       if (Alignment != Gtk.Align.FILL && zoom_in_percent > 1.0 && !expand_for_drop) {
         int first_center = (int) center.x;
         cursor.x = int.max (first_center, int.min (cursor.x, first_center + items_width - icon_size));
@@ -1605,7 +1615,7 @@ namespace Plank {
       if (post_func != null)
         post_func (items);
 
-      update_background_region (items.first ().draw_value, items.last ().draw_value);
+      update_background_region (items.first ().draw_value, items.last ().draw_value, expand_for_drop);
 
       int max_hover_height = 0;
       int max_hover_width = 0;
@@ -2245,7 +2255,7 @@ namespace Plank {
       return background_rect;
     }
 
-    void update_background_region (DockItemDrawValue val_first, DockItemDrawValue val_last) {
+    void update_background_region (DockItemDrawValue val_first, DockItemDrawValue val_last, bool expand_for_drop) {
       var x = 0, y = 0, width = 0, height = 0;
 
       if (screen_is_composited) {
@@ -2283,11 +2293,14 @@ namespace Plank {
         return;
       }
 
-      var center_first = val_first.center;
-      var center_last = val_last.center;
-      var padding = ItemPadding + 2 * HorizPadding + 4 * LineWidth;
-      var padding_first = (val_first.icon_size + padding) / 2.0;
-      var padding_last = (val_last.icon_size + padding) / 2.0;
+      // The background follows where the items are without their zoom, which
+      // has its room at the ends, so only items that come, go or make way for
+      // a drop change it
+      var center_first = (expand_for_drop ? val_first.center : val_first.static_center);
+      var center_last = (expand_for_drop ? val_last.center : val_last.static_center);
+      var padding = ItemPadding + 2 * HorizPadding + 4 * LineWidth + 2 * get_zoom_room ();
+      var padding_first = (double.min (val_first.icon_size, IconSize) + padding) / 2.0;
+      var padding_last = (double.min (val_last.icon_size, IconSize) + padding) / 2.0;
 
       switch (Position) {
       default:
