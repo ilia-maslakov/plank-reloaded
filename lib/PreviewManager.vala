@@ -160,7 +160,8 @@ namespace Plank {
         return has_previews;
       }
 
-      if (!has_previews)
+      // Previews that wait for a click leave the hovered item its tooltip
+      if (!has_previews || controller.prefs.PreviewOnClick)
         return false;
 
       // While browsing, previews follow as quickly as an open popup would,
@@ -175,6 +176,22 @@ namespace Plank {
       });
 
       return true;
+    }
+
+    /**
+     * Shows the previews of a clicked item at once, when they are set to show
+     * on a click.
+     *
+     * @param item the clicked item
+     * @return whether the popup opened, which takes the click
+     */
+    internal bool item_clicked (DockItem item) {
+      var app_item = (item as ApplicationDockItem);
+      if (app_item == null || !controller.prefs.PreviewOnClick || !can_show ())
+        return false;
+
+      show (app_item);
+      return is_open ();
     }
 
     // Shows the popup once the dock has completely unhidden, checking again

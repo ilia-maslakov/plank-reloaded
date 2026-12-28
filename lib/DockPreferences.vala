@@ -129,6 +129,9 @@ namespace Plank {
     [Description (nick = "preview-delay", blurb = "Time (in ms) to wait before showing window previews.")]
     public uint PreviewDelay { get; set; }
 
+    [Description (nick = "preview-on-click", blurb = "Whether window previews are shown when an item is clicked, rather than hovered.")]
+    public bool PreviewOnClick { get; set; }
+
     [Description (nick = "preview-size", blurb = "The largest width of a window preview's thumbnail (in pixels).")]
     public int PreviewSize { get; set; }
 

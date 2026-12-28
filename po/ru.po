@@ -241,6 +241,18 @@ msgid "Window Previews:"
 msgstr "Предпросмотр окон:"
 
 #: data/ui/preferences.ui:767
+msgid "Preview on Click:"
+msgstr "Предпросмотр по щелчку:"
+
+#: data/ui/preferences.ui:781
+msgid ""
+"Show window previews on a click instead of on hover, and activate the "
+"application on a second click"
+msgstr ""
+"Показывать предпросмотр окон по щелчку, а не при наведении; второй щелчок "
+"переходит к приложению"
+
+#: data/ui/preferences.ui:799
 msgid "Preview Delay:"
 msgstr "Задержка предпросмотра:"
 

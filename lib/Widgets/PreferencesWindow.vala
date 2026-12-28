@@ -95,6 +95,8 @@ namespace Plank {
     [GtkChild]
     unowned Gtk.Switch sw_previews_enabled;
     [GtkChild]
+    unowned Gtk.Switch sw_preview_on_click;
+    [GtkChild]
     unowned Gtk.Switch sw_anchor_docklets;
     [GtkChild]
     unowned Gtk.Switch sw_anchor_files;
@@ -180,6 +182,9 @@ namespace Plank {
         break;
       case "PreviewsEnabled":
         sw_previews_enabled.set_active (prefs.PreviewsEnabled);
+        break;
+      case "PreviewOnClick":
+        sw_preview_on_click.set_active (prefs.PreviewOnClick);
         break;
       case "PreviewDelay":
         adj_preview_delay.value = prefs.PreviewDelay;
@@ -334,8 +339,16 @@ namespace Plank {
     void previews_enabled_toggled (GLib.Object widget, ParamSpec param) {
       var active = ((Gtk.Switch) widget).get_active ();
       prefs.PreviewsEnabled = active;
-      sp_preview_delay.sensitive = active;
+      sw_preview_on_click.sensitive = active;
+      sp_preview_delay.sensitive = (active && !prefs.PreviewOnClick);
       sp_preview_size.sensitive = active;
+    }
+
+    // Previews shown on a click have no delay
+    void preview_on_click_toggled (GLib.Object widget, ParamSpec param) {
+      var active = ((Gtk.Switch) widget).get_active ();
+      prefs.PreviewOnClick = active;
+      sp_preview_delay.sensitive = (prefs.PreviewsEnabled && !active);
     }
 
     void anchor_docklets_toggled (GLib.Object widget, ParamSpec param) {
@@ -480,6 +493,7 @@ namespace Plank {
       sw_lock_items.notify["active"].connect (lock_items_toggled);
       sw_tooltips_enabled.notify["active"].connect (tooltips_enabled_toggled);
       sw_previews_enabled.notify["active"].connect (previews_enabled_toggled);
+      sw_preview_on_click.notify["active"].connect (preview_on_click_toggled);
       adj_preview_delay.value_changed.connect (preview_delay_changed);
       adj_preview_size.value_changed.connect (preview_size_changed);
       sw_anchor_docklets.notify["active"].connect (anchor_docklets_toggled);
@@ -518,6 +532,7 @@ namespace Plank {
       sw_lock_items.notify["active"].disconnect (lock_items_toggled);
       sw_tooltips_enabled.notify["active"].disconnect (tooltips_enabled_toggled);
       sw_previews_enabled.notify["active"].disconnect (previews_enabled_toggled);
+      sw_preview_on_click.notify["active"].disconnect (preview_on_click_toggled);
       adj_preview_delay.value_changed.disconnect (preview_delay_changed);
       adj_preview_size.value_changed.disconnect (preview_size_changed);
       sw_anchor_docklets.notify["active"].disconnect (anchor_docklets_toggled);
@@ -577,9 +592,11 @@ namespace Plank {
       sw_lock_items.set_active (prefs.LockItems);
       sw_tooltips_enabled.set_active (prefs.TooltipsEnabled);
       sw_previews_enabled.set_active (prefs.PreviewsEnabled);
+      sw_preview_on_click.set_active (prefs.PreviewOnClick);
       adj_preview_delay.value = prefs.PreviewDelay;
       adj_preview_size.value = prefs.PreviewSize;
-      sp_preview_delay.sensitive = prefs.PreviewsEnabled;
+      sw_preview_on_click.sensitive = prefs.PreviewsEnabled;
+      sp_preview_delay.sensitive = (prefs.PreviewsEnabled && !prefs.PreviewOnClick);
       sp_preview_size.sensitive = prefs.PreviewsEnabled;
       sw_anchor_docklets.set_active (prefs.AnchorDocklets);
       sw_anchor_files.set_active (prefs.AnchorFiles);

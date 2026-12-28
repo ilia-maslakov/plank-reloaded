@@ -757,6 +757,37 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
               </packing>
             </child>
             <child>
+              <object class="GtkLabel" id="l_preview_on_click">
+                <property name="visible">True</property>
+                <property name="can_focus">False</property>
+                <property name="halign">end</property>
+                <property
+                  name="label"
+                  translatable="yes"
+                >Preview on Click:</property>
+              </object>
+              <packing>
+                <property name="left_attach">2</property>
+                <property name="top_attach">9</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkSwitch" id="sw_preview_on_click">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property
+                  name="tooltip_text"
+                  translatable="yes"
+                >Show window previews on a click instead of on hover, and activate the application on a second click</property>
+                <property name="halign">start</property>
+                <property name="valign">center</property>
+              </object>
+              <packing>
+                <property name="left_attach">3</property>
+                <property name="top_attach">9</property>
+              </packing>
+            </child>
+            <child>
               <object class="GtkLabel" id="l_preview_delay">
                 <property name="visible">True</property>
                 <property name="can_focus">False</property>

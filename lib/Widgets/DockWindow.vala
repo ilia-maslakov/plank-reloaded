@@ -186,6 +186,7 @@ namespace Plank {
 
       // Like the menu, window previews close on a click anywhere on the dock,
       // a long press included
+      ApplicationDockItem? previewed_item = controller.preview_manager.shown_item;
       controller.preview_manager.dismiss ();
 
       if (long_press_timer_id > 0U) {
@@ -210,7 +211,25 @@ namespace Plank {
         // The user made a choice so hide tooltip to avoid obstructing anything
         controller.hover.hide ();
 
-        HoveredItem.clicked (PopupButton.from_event_button (event), event.state, event.time);
+        // Previews set to show on a click take the first one, and the next
+        // click on the same item reaches it. Other buttons and a click that
+        // launches a new instance always reach it
+        var button = PopupButton.from_event_button (event);
+        if (button == PopupButton.LEFT && (event.state & Gdk.ModifierType.CONTROL_MASK) == 0
+            && HoveredItem != previewed_item && controller.preview_manager.item_clicked (HoveredItem)) {
+          // A tooltip still waiting to show would cover the previews
+          if (hover_reposition_timer_id > 0U) {
+            GLib.Source.remove (hover_reposition_timer_id);
+            hover_reposition_timer_id = 0U;
+          }
+
+          // GTK hands a release that propagates to this handler again, which
+          // would close the previews it just opened
+          ClickedItem = null;
+          return Gdk.EVENT_STOP;
+        } else {
+          HoveredItem.clicked (button, event.state, event.time);
+        }
       }
 
       ClickedItem = null;
