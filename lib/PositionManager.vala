@@ -1172,6 +1172,19 @@ namespace Plank {
         cursor_region.union (hover_region, out cursor_region);
       }
 
+      // Zoomed icons widen the dock past its static region, and all of the
+      // dock that is drawn has to count, not only the hovered item, or the
+      // pointer would leave the dock on the space next to its last icon
+      if (is_horizontal_dock () && background_rect.width > 0) {
+        var end = int.max (cursor_region.x + cursor_region.width, background_rect.x + background_rect.width);
+        cursor_region.x = int.min (cursor_region.x, background_rect.x);
+        cursor_region.width = end - cursor_region.x;
+      } else if (!is_horizontal_dock () && background_rect.height > 0) {
+        var end = int.max (cursor_region.y + cursor_region.height, background_rect.y + background_rect.height);
+        cursor_region.y = int.min (cursor_region.y, background_rect.y);
+        cursor_region.height = end - cursor_region.y;
+      }
+
       // With a compositor, a hidden dock with a gap reveals through the edge
       // poll or a push, so only a gapless dock keeps a strip at the edge for
       // the pointer to enter. Without one the whole window stays input, so
@@ -1442,6 +1455,14 @@ namespace Plank {
           zoom_in_percent = 1.0 + (zoom_in_percent - 1.0) * double.max (0.0, 1.0 - outside / zoom_icon_size);
           cursor.x = (int) (cursor.x < items_begin ? items_begin : items_end);
         }
+      }
+
+      // Past the center of the first or last item, the zoom stays anchored to
+      // it. Items move away from the cursor, so otherwise the end of the dock
+      // would shrink back from under a cursor heading for the space there
+      if (Alignment != Gtk.Align.FILL && zoom_in_percent > 1.0 && !expand_for_drop) {
+        int first_center = (int) center.x;
+        cursor.x = int.max (first_center, int.min (cursor.x, first_center + items_width - icon_size));
       }
 
       // Fast path: when no zoom is active (idle state), skip expensive zoom calculations
