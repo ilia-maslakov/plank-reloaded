@@ -7,6 +7,7 @@
 - Add screenshots to Clippy: pick an area of the screen from its history window, its icon's menu or a shortcut (see the README), draw on it with a pencil, then copy it into the history or save it as a PNG (thanks ilia-maslakov)
 - Draw on an image in Clippy's history with the pencil next to it or E
 - Add Preview on Click, which shows window previews when an icon with several windows is clicked instead of hovered, with a second click closing them; with one window a click activates it
+- Fix window previews reaching past the screen's edge with themes that pad tooltips, which hid the last window's close icon
 - Add Reveal from Whole Edge, which shows a hidden dock when the pointer reaches any part of its screen edge, not only the part under it
 - Add Icon Spacing, which puts more space between the dock's icons
 - Keep the dock's size fixed while its icons zoom, with room for them at its ends, and let the pointer reach the space next to the last icon, where a right click opens the dock's menu
