@@ -15,6 +15,7 @@
 - Let zoomed icons grow in place, and move their neighbors only as far as they would overlap, so the row no longer slides toward the middle with the pointer at its ends
 - Draw zooming icons at their exact size and place instead of whole pixels, so they no longer shake as the pointer moves, and scale them from one image instead of loading one for every size
 - Add a Launchpad docklet: a full-screen grid of applications with search over the blurred desktop, in groups by category with favorites of your own, or all together, and the applications used last, opened from the dock or a shortcut (thanks ChrisAmx)
+- Open the clock's calendar as a popup beside its icon, no longer over the dock, and close it with Escape, a click elsewhere or another click on the clock
 
 ## 0.11.179 "Reloaded" (2026-12-07)
 

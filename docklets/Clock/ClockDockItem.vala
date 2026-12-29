@@ -151,43 +151,20 @@ namespace Docky {
     }
 
     protected override AnimationType on_clicked(PopupButton button, Gdk.ModifierType mod, uint32 event_time) {
-      int x, y;
       if (calendar == null) {
         calendar = new ClockDockCalendar();
-        calendar.get_position(out x, out y);
 
-        var controller = get_dock();
+        unowned DockController? controller = get_dock();
         if (controller != null) {
-          var position = controller.prefs.Position;
-          var adjustment = controller.prefs.IconSize * 2;
-
-          switch (position) {
-          default:
-          case Gtk.PositionType.BOTTOM:
-            adjustment += calendar.get_natural_height();
-            calendar.move(x, y - adjustment);
-            break;
-          case Gtk.PositionType.TOP:
-            calendar.move(x, y + adjustment);
-            break;
-          case Gtk.PositionType.LEFT:
-            calendar.move(x + adjustment, y);
-            break;
-          case Gtk.PositionType.RIGHT:
-            calendar.move(x - adjustment, y);
-            break;
-          }
-        } else {
-          // Fallback to default position and adjustment if no controller
-          calendar.move(x, y - 150);
+          calendar.place_beside(controller, this);
         }
 
         calendar.destroy.connect(() => {
           calendar = null;
         });
-        calendar.show_all();
-      } else {
         calendar.present_with_time(event_time);
+      } else {
+        calendar.destroy();
       }
       return AnimationType.NONE;
     }
