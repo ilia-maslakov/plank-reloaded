@@ -1,0 +1,80 @@
+#!/usr/bin/python3 -I
+"""Runs a dock of its own on the second monitor: plank-second-dock [NAME].
+
+The main dock stays on the primary monitor and this one on the second, so
+neither has to follow the pointer. It only runs while a second monitor is
+connected, as Plank would otherwise move it onto the primary one, over the
+main dock. NAME is the dock's name, dock2 by default.
+"""
+import signal
+import subprocess
+import sys
+
+import gi
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gio, GLib
+
+NAME = sys.argv[1] if len(sys.argv) > 1 else "dock2"
+SCHEMA, PATH = "net.launchpad.plank.dock.settings", f"/net/launchpad/plank/docks/{NAME}/"
+conf = Gio.Settings.new_with_path(SCHEMA, PATH)
+display = Gdk.Display.get_default()
+loop = GLib.MainLoop()
+state = {"proc": None, "timer": 0}
+
+
+def second_monitor():
+    mons = [display.get_monitor(i) for i in range(display.get_n_monitors())]
+    main = display.get_primary_monitor() or (mons[0] if mons else None)
+    if main is None:
+        return None
+    g0 = main.get_geometry()
+    for m in mons:
+        g = m.get_geometry()
+        if m != main and (g.x, g.y) != (g0.x, g0.y):      # not a mirror
+            return m.get_model()
+    return None
+
+
+def stop():
+    p, state["proc"] = state["proc"], None
+    if p and p.poll() is None:
+        p.terminate()
+        try:
+            p.wait(5)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+
+def update():
+    state["timer"] = 0
+    name = second_monitor()
+    if name is None:
+        stop()
+    else:
+        if conf.get_string("monitor") != name:
+            conf.set_string("monitor", name)
+            Gio.Settings.sync()
+        if state["proc"] is None or state["proc"].poll() is not None:
+            state["proc"] = subprocess.Popen(["plank", "-n", NAME])
+    return GLib.SOURCE_REMOVE
+
+
+def changed(*_):
+    if state["timer"]:
+        GLib.source_remove(state["timer"])
+    state["timer"] = GLib.timeout_add(1500, update)      # monitors change in several steps
+
+
+def quit_(*_):
+    stop()
+    loop.quit()
+    return GLib.SOURCE_REMOVE
+
+
+for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, s, quit_)
+screen = Gdk.Screen.get_default()
+screen.connect("monitors-changed", changed)
+screen.connect("size-changed", changed)
+update()
+loop.run()

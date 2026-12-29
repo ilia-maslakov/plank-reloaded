@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Plank on the second monitor
+Exec=plank-second-dock dock2
+NoDisplay=true
