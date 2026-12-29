@@ -159,8 +159,15 @@ namespace Plank {
 
       ClickedItem = HoveredItem;
 
-      // Check and try to show the menu
-      if (show_menu (HoveredItem, event))
+      // Check and try to show the menu. The space between icons belongs to the
+      // item next to it for hovering and clicking, but a right click there is
+      // for the dock, as themes without padding leave it no other space
+      var menu_item = HoveredItem;
+      if (menu_item != null && (PopupButton.from_event_button (event) & PopupButton.RIGHT) != 0
+          && !controller.position_manager.icon_spans (menu_item, (int) event.x, (int) event.y))
+        menu_item = null;
+
+      if (show_menu (menu_item, event))
         return Gdk.EVENT_STOP;
 
       long_press_active = false;

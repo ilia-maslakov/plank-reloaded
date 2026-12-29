@@ -1811,6 +1811,22 @@ namespace Plank {
     }
 
     /**
+     * Whether a point is level with an item's icon along the dock, rather than
+     * with the space next to it.
+     *
+     * @param item the item
+     * @param x the x coordinate in the dock's window
+     * @param y the y coordinate in the dock's window
+     * @return whether the icon spans the point along the dock
+     */
+    internal bool icon_spans (DockItem item, int x, int y) {
+      var icon = get_draw_value_for_item (item).draw_region;
+
+      return (is_horizontal_dock () ? x >= icon.x && x < icon.x + icon.width
+                                    : y >= icon.y && y < icon.y + icon.height);
+    }
+
+    /**
      * Get the item which is the nearest at the given coordinates. If a container is given
      * the result will be restricted to its children.
      *
