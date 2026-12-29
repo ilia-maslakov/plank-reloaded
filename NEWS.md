@@ -17,6 +17,7 @@
 - Add a Launchpad docklet: a full-screen grid of applications with search over the blurred desktop, in groups by category with favorites of your own, or all together, and the applications used last, opened from the dock or a shortcut (thanks ChrisAmx)
 - Add Hold to Move Icons: an icon can be dragged only after holding it until the icons jiggle, so a quick pull no longer moves it or takes it off the dock
 - Let an icon taken off the dock shrink and fade away where it is let go, in place of the puff of smoke
+- Make the digital clock fill its icon: larger narrow digits, and the date as wide as the time, in the theme's accent color
 - Open the clock's calendar as a popup beside its icon, no longer over the dock, and close it with Escape, a click elsewhere or another click on the clock
 
 ## 0.11.179 "Reloaded" (2026-12-07)

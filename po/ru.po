@@ -611,9 +611,9 @@ msgstr "%a, %d %b %I:%M %p"
 
 #. Translators: strftime format for the date below the digital clock, e.g. "Jul 08"
 #: docklets/Clock/ClockDockItem.vala:276
-#, c-format
+#, no-c-format
 msgid "%b %d"
-msgstr "%b %d"
+msgstr "%-d %b"
 
 #: docklets/Clock/ClockDockItem.vala:407
 msgid "Di_gital Clock"

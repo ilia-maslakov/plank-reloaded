@@ -23,10 +23,11 @@ namespace Docky {
     private const string DEFAULT_THEME = "Default";
     private const string DEFAULT_24H_THEME = "Default24";
 
-    private const double DATE_SIZE_RATIO = 0.75;
-    private const double FONT_SIZE_RATIO = 1.0 / 3.0;
     private const double SHADOW_OPACITY = 0.4;
-    private const double SCALE_FACTOR = 0.9;
+    // Digital clock: the space between the time and the date, as part of the
+    // icon's size
+    private const double LINE_GAP = 0.1;
+    private const double FONT_MEASURE_SIZE = 100.0;
 
     // SVG resources
     private const string SVG_DROP_SHADOW = "/clock-drop-shadow.svg";
@@ -92,9 +93,10 @@ namespace Docky {
 
       style_context.get(style_context.get_state(), Gtk.STYLE_PROPERTY_FONT, &font_description);
       font_description.set_weight(Pango.Weight.BOLD);
+      // Narrow digits are taller in the same width; a font without them
+      // keeps its normal ones
+      font_description.set_stretch(Pango.Stretch.CONDENSED);
       layout.set_font_description(font_description);
-      layout.set_ellipsize(Pango.EllipsizeMode.NONE);
-      layout.set_alignment(Pango.Alignment.CENTER);
     }
 
     private void setup_icon() {
@@ -176,7 +178,7 @@ namespace Docky {
 
       var size = int.max(surface.Width, surface.Height);
       if (prefs.ShowDigital) {
-        render_digital_clock(surface, now, size);
+        render_digital_clock(surface, now);
       } else {
         render_analog_clock(surface.Context, now, size);
       }
@@ -188,13 +190,6 @@ namespace Docky {
         Gdk.cairo_set_source_pixbuf(cr, pbuf, 0, 0);
         cr.paint();
       }
-    }
-
-    private Pango.Layout setup_text_layout(Pango.Context context) {
-      var new_layout = new Pango.Layout(context);
-      new_layout.set_font_description(layout.get_font_description());
-      new_layout.set_alignment(layout.get_alignment());
-      return new_layout;
     }
 
     private string format_time_text(DateTime now, bool military) {
@@ -222,89 +217,109 @@ namespace Docky {
       return now.format(_("%a, %b %d %I:%M %p")).strip();
     }
 
-    private void render_digital_clock(Surface surface, DateTime now, int size) {
+    private void render_digital_clock(Surface surface, DateTime now) {
       unowned Cairo.Context cr = surface.Context;
 
-      int text_size = (int) (surface.Width * FONT_SIZE_RATIO);
+      // The shadow takes a pixel at the right and the bottom
+      double width = surface.Width - 1.0;
+      double height = surface.Height - 1.0;
 
-      // Setup layouts
-      var time_layout = setup_text_layout(layout.get_context());
-      var date_layout = setup_text_layout(layout.get_context());
-
-      // Format time text
       string time_text = format_time_text(now, prefs.ShowMilitary);
+      Pango.Rectangle time_ink;
+      double time_size = fit_text(time_text, width, height, out time_ink);
+      double time_height = scale_ink(time_ink.height, time_size);
 
-      // Find the right size that fits
-      double current_size = text_size;
-      bool fits = false;
-
-      while (!fits && current_size > 0) {
-        var font_description = layout.get_font_description();
-        font_description.set_absolute_size(current_size * Pango.SCALE);
-
-        time_layout.set_font_description(font_description);
-        time_layout.set_text(time_text, -1);
-
-        if (prefs.ShowDate) {
-          var date_font = font_description.copy();
-          date_font.set_absolute_size(current_size * DATE_SIZE_RATIO * Pango.SCALE);
-          date_layout.set_font_description(date_font);
-          // Translators: strftime format for the date below the digital clock, e.g. "Jul 08"
-          date_layout.set_text(now.format(_("%b %d")), -1);
-        }
-
-        Pango.Rectangle time_ink, time_logical;
-        Pango.Rectangle date_ink, date_logical;
-
-        time_layout.get_pixel_extents(out time_ink, out time_logical);
-        date_layout.get_pixel_extents(out date_ink, out date_logical);
-
-        int max_width = time_logical.width;
-        if (prefs.ShowDate) {
-          max_width = int.max(max_width, date_logical.width);
-        }
-
-        if (max_width <= surface.Width) {
-          fits = true;
-
-          time_layout.set_width(surface.Width * Pango.SCALE);
-          date_layout.set_width(surface.Width * Pango.SCALE);
-
-          time_layout.get_pixel_extents(out time_ink, out time_logical);
-          date_layout.get_pixel_extents(out date_ink, out date_logical);
-
-          int total_height = time_logical.height;
-          if (prefs.ShowDate) {
-            total_height += date_logical.height;
-          }
-
-          int start_y = (surface.Height - total_height) / 2;
-
-          // Draw time
-          cr.move_to(0, start_y);
-          draw_outlined_text(cr, time_layout, 1.0);
-
-          // Draw date if enabled
-          if (prefs.ShowDate) {
-            cr.move_to(0, start_y + time_logical.height);
-            draw_outlined_text(cr, date_layout, 1.0);
-          }
-        } else {
-          current_size = current_size * SCALE_FACTOR;
-        }
+      if (!prefs.ShowDate) {
+        draw_text(cr, time_text, time_size, width, time_ink, (height - time_height) / 2.0, { 1.0, 1.0, 1.0, 1.0 });
+        return;
       }
+
+      // Translators: strftime format for the date below the digital clock, e.g. "Jul 08"
+      // xgettext:no-c-format
+      string date_text = now.format(_("%b %d")).strip();
+      Pango.Rectangle date_ink;
+      // As wide as the time, but never taller
+      double date_size = fit_text(date_text, width, time_height, out date_ink);
+      double date_height = scale_ink(date_ink.height, date_size);
+
+      // Both lines shrink together where they are too tall for the icon
+      double gap = height * LINE_GAP;
+      double shrink = double.min(1.0, (height - gap) / (time_height + date_height));
+      time_size *= shrink;
+      time_height *= shrink;
+      date_size *= shrink;
+      date_height *= shrink;
+
+      double top = (height - time_height - gap - date_height) / 2.0;
+      draw_text(cr, time_text, time_size, width, time_ink, top, { 1.0, 1.0, 1.0, 1.0 });
+      draw_text(cr, date_text, date_size, width, date_ink, top + time_height + gap, get_date_color());
     }
 
-    private void draw_outlined_text(Cairo.Context cr, Pango.Layout layout, double offset = 1.0) {
-      // Draw drop shadow
-      cr.set_source_rgba(0, 0, 0, SHADOW_OPACITY);
-      Pango.cairo_show_layout(cr, layout);
+    // The accent color of the desktop's theme, lightened to read on a dark dock
+    private Gdk.RGBA get_date_color() {
+      Gdk.RGBA color;
+      if (!new Gtk.StyleContext().lookup_color("theme_selected_bg_color", out color)) {
+        return { 1.0, 1.0, 1.0, 1.0 };
+      }
 
-      // Draw main text
-      cr.translate(-offset, -offset);
-      cr.set_source_rgba(1, 1, 1, 1);
-      Pango.cairo_show_layout(cr, layout);
-      cr.translate(offset, offset);
+      color.red += (1.0 - color.red) * 0.2;
+      color.green += (1.0 - color.green) * 0.2;
+      color.blue += (1.0 - color.blue) * 0.2;
+      color.alpha = 1.0;
+      return color;
+    }
+
+    private Pango.Layout create_text_layout(string text, double font_size) {
+      var text_layout = new Pango.Layout(layout.get_context());
+      var font_description = layout.get_font_description().copy();
+      font_description.set_absolute_size(font_size * Pango.SCALE);
+      text_layout.set_font_description(font_description);
+      text_layout.set_text(text, -1);
+      return text_layout;
+    }
+
+    // The font size a text fills the given space with. It is measured with
+    // zeros for its digits, so the size stays the same as the time goes on
+    private double fit_text(string text, double width, double height, out Pango.Rectangle ink) {
+      var measured = new StringBuilder();
+      unichar c;
+      for (int i = 0; text.get_next_char(ref i, out c);) {
+        measured.append_unichar(c.isdigit() ? '0' : c);
+      }
+
+      Pango.Rectangle logical;
+      create_text_layout(measured.str, FONT_MEASURE_SIZE).get_extents(out ink, out logical);
+      if (ink.width <= 0 || ink.height <= 0) {
+        return 1.0;
+      }
+
+      return FONT_MEASURE_SIZE * Pango.SCALE * double.min(width / ink.width, height / ink.height);
+    }
+
+    // An extent measured by fit_text(), in pixels at a font size
+    private static double scale_ink(int extent, double font_size) {
+      return extent / (double) Pango.SCALE * font_size / FONT_MEASURE_SIZE;
+    }
+
+    // Draws a line centered in the width, with the top of its ink, as
+    // fit_text() measured it, at the given height
+    private void draw_text(Cairo.Context cr, string text, double font_size, double width,
+                           Pango.Rectangle measured_ink, double top, Gdk.RGBA color) {
+      var text_layout = create_text_layout(text, font_size);
+      Pango.Rectangle ink, logical;
+      text_layout.get_extents(out ink, out logical);
+
+      double x = (width - ink.width / (double) Pango.SCALE) / 2.0 - ink.x / (double) Pango.SCALE;
+      double y = top - scale_ink(measured_ink.y, font_size);
+
+      // Drop shadow
+      cr.move_to(x + 1.0, y + 1.0);
+      cr.set_source_rgba(0, 0, 0, SHADOW_OPACITY);
+      Pango.cairo_show_layout(cr, text_layout);
+
+      cr.move_to(x, y);
+      Gdk.cairo_set_source_rgba(cr, color);
+      Pango.cairo_show_layout(cr, text_layout);
     }
 
     private void render_analog_clock(Cairo.Context cr, DateTime now, int size) {
