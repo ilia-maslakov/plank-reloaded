@@ -26,6 +26,7 @@ Like its predecessor, Plank Reloaded aims to be the simplest dock on the planet,
   - Battery: Modern UPower integration
   - Clock: Enhanced digital display with new pop-up calendar
   - Clippy: A history window with text, image and color previews, opened from the dock or a keyboard shortcut, and screenshots of an area to draw on with a pencil
+  - Launchpad: Applications on the whole screen, in groups by category or all together, with search
   - Notifications: Displays system notifications on the dock
   - Separator: A simple separator so you can set up a macOS-like dock experience
   - Workspaces: A graphical workspace switcher
@@ -515,6 +516,19 @@ For a keyboard shortcut, add a custom shortcut that runs:
 ```bash
 gdbus call --session --dest net.launchpad.plank.Clippy --object-path /net/launchpad/plank/Clippy --method net.launchpad.plank.Clippy.TakeScreenshot
 ```
+
+</details>
+
+<details markdown="1">
+<summary><strong>How do I open Launchpad with a shortcut?</strong></summary>
+
+Add the Launchpad docklet to a dock, then bind a key such as Super+A to this command in your desktop's keyboard settings:
+
+```bash
+gdbus call --session --dest net.launchpad.plank.Launchpad --object-path /net/launchpad/plank/Launchpad --method net.launchpad.plank.Launchpad.Toggle
+```
+
+Type to search by name, in any language or keyboard layout, press Enter to launch the first match, and Escape to close it. The button next to the search switches between groups and all applications.
 
 </details>
 

@@ -14,6 +14,7 @@
 - Keep the dock's size fixed while its icons zoom, with room for them at its ends, and let the pointer reach the space next to the last icon, where a right click opens the dock's menu
 - Let zoomed icons grow in place, and move their neighbors only as far as they would overlap, so the row no longer slides toward the middle with the pointer at its ends
 - Draw zooming icons at their exact size and place instead of whole pixels, so they no longer shake as the pointer moves, and scale them from one image instead of loading one for every size
+- Add a Launchpad docklet: a full-screen grid of applications with search over the blurred desktop, in groups by category with favorites of your own, or all together, and the applications used last, opened from the dock or a shortcut (thanks ChrisAmx)
 
 ## 0.11.179 "Reloaded" (2026-12-07)
 
