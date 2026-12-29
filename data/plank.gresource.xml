@@ -24,11 +24,6 @@
       compressed="true"
       preprocess="xml-stripblanks"
     >application-default-icon.svg</file>
-		<file
-      alias="img/poof.svg"
-      compressed="true"
-      preprocess="xml-stripblanks"
-    >poof.svg</file>
 		<file compressed="true" preprocess="xml-stripblanks">ui/preferences.ui</file>
 	</gresource>
 </gresources>

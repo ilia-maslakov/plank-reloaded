@@ -22,6 +22,8 @@ namespace Plank {
    * Handles all of the drag'n'drop events for a dock.
    */
   public class DragManager : GLib.Object {
+    const double DRAG_ICON_OPACITY = 0.8;
+
     public DockController controller { private get; construct; }
 
     public bool InternalDragActive { get; private set; default = false; }
@@ -245,11 +247,23 @@ namespace Plank {
         return;
       }
 
+      var surface = create_drag_icon (item, opacity);
+      var center = get_drag_icon_size () * window_scale_factor / 2.0;
+      surface.set_device_offset (-center, -center);
+      Gtk.drag_set_icon_surface (context, surface);
+    }
+
+    // The size of the icon under the pointer, in logical pixels
+    int get_drag_icon_size () {
+      var size = (int) (1.2 * controller.position_manager.ZoomIconSize);
+
+      return size + size % 2;
+    }
+
+    // The icon under the pointer
+    Cairo.Surface create_drag_icon (DockItem item, double opacity) {
       window_scale_factor = controller.window.get_window ().get_scale_factor ();
-      var drag_icon_size = (int) (1.2 * controller.position_manager.ZoomIconSize);
-      if (drag_icon_size % 2 == 1)
-        drag_icon_size++;
-      drag_icon_size *= window_scale_factor;
+      var drag_icon_size = get_drag_icon_size () * window_scale_factor;
       var drag_surface = new Surface (drag_icon_size, drag_icon_size);
       drag_surface.Internal.set_device_scale (window_scale_factor, window_scale_factor);
 
@@ -265,9 +279,7 @@ namespace Plank {
       if (window_scale_factor > 1)
         cr.restore ();
 
-      unowned Cairo.Surface surface = drag_surface.Internal;
-      surface.set_device_offset (-drag_icon_size / 2.0, -drag_icon_size / 2.0);
-      Gtk.drag_set_icon_surface (context, surface);
+      return drag_surface.Internal;
     }
 
     [CCode (instance_pos = -1)]
@@ -295,9 +307,9 @@ namespace Plank {
         return;
       }
 
-      set_drag_icon (context, DragItem, 0.8);
+      set_drag_icon (context, DragItem, DRAG_ICON_OPACITY);
       drag_item_redraw_handler_id = DragItem.needs_redraw.connect (() => {
-        set_drag_icon (context, DragItem, 0.8);
+        set_drag_icon (context, DragItem, DRAG_ICON_OPACITY);
       });
 
       // No explicit seat grab: GTK's drag-and-drop machinery already holds
@@ -389,6 +401,8 @@ namespace Plank {
         hide_manager.update_hovered ();
         if (!hide_manager.Hovered) {
           if (DragItem.can_be_removed ()) {
+            var icon = create_drag_icon (DragItem, DRAG_ICON_OPACITY);
+
             // Remove from dock
             unowned ApplicationDockItem? app_item = (DragItem as ApplicationDockItem);
             if (app_item == null || !(app_item.is_running () || app_item.has_unity_info ())) {
@@ -399,7 +413,7 @@ namespace Plank {
 
             int x, y;
             context.get_device ().get_position (null, out x, out y);
-            PoofWindow.get_default ().show_at (x, y);
+            FadeOutWindow.get_default ().show_icon (icon, get_drag_icon_size (), x, y);
           }
         } else if (controller.window.HoveredItem == null) {
           // Dropped somewhere on dock

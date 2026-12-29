@@ -740,11 +740,6 @@ function plank_plank_dock_item_get_type GType plank_plank_dock_item_get_type (vo
 function plank_point_d_dup PlankPointD* plank_point_d_dup (const PlankPointD* self)
 function plank_point_d_free void plank_point_d_free (PlankPointD* self)
 function plank_point_d_get_type GType plank_point_d_get_type (void)
-function plank_poof_window_construct PlankPoofWindow* plank_poof_window_construct (GType object_type)
-function plank_poof_window_get_default PlankPoofWindow* plank_poof_window_get_default (void)
-function plank_poof_window_get_type GType plank_poof_window_get_type (void)
-function plank_poof_window_new PlankPoofWindow* plank_poof_window_new (void)
-function plank_poof_window_show_at void plank_poof_window_show_at (PlankPoofWindow* self, gint x, gint y)
 function plank_popup_button_from_event_button PlankPopupButton plank_popup_button_from_event_button (GdkEventButton* event)
 function plank_popup_button_get_type GType plank_popup_button_get_type (void)
 function plank_position_manager_active_monitor gchar* plank_position_manager_active_monitor (PlankPositionManager* self)
@@ -1099,9 +1094,6 @@ struct _PlankPlankDockItem 002 PlankPlankDockItemPrivate * priv
 struct _PlankPlankDockItemClass 001 PlankDockItemClass parent_class
 struct _PlankPointD 001 gdouble x
 struct _PlankPointD 002 gdouble y
-struct _PlankPoofWindow 001 PlankCompositedWindow parent_instance
-struct _PlankPoofWindow 002 PlankPoofWindowPrivate * priv
-struct _PlankPoofWindowClass 001 PlankCompositedWindowClass parent_class
 struct _PlankPositionManager 001 GObject parent_instance
 struct _PlankPositionManager 002 PlankPositionManagerPrivate * priv
 struct _PlankPositionManagerClass 001 GObjectClass parent_class

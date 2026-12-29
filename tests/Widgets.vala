@@ -24,7 +24,6 @@ namespace PlankTests
 	public static void register_widgets_tests ()
 	{
 		Test.add_func ("/Widgets/CompositedWindow/basics", composited_window_basics);
-		Test.add_func ("/Widgets/PoofWindow/basics", poof_window_basics);
 		Test.add_func ("/Widgets/HoverWindow/basics", hover_window_basics);
 	}
 
@@ -62,23 +61,6 @@ namespace PlankTests
 		assert (y == 50);
 		assert (width == 100);
 		assert (height == 100);
-	}
-
-	void poof_window_basics ()
-	{
-		PoofWindow window;
-		unowned PoofWindow default_window;
-
-		default_window = PoofWindow.get_default ();
-
-		window = new PoofWindow ();
-		window.show_at (100, 100);
-
-		wait (X_WAIT_MS);
-
-		window.show_at (200, 200);
-
-		wait (X_WAIT_MS);
 	}
 
 	void hover_window_basics ()

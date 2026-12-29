@@ -53,7 +53,7 @@ namespace Plank {
   public const uint LAUNCHER_DIR_MAX_FILE_COUNT = 128;
 
   /**
-   * The WM_WINDOW_ROLE of the dock's own windows, the dock and its poof
+   * The WM_WINDOW_ROLE of the dock's own windows, the dock and its fading
    * animation. Plank's windows all share one WM_CLASS, so window manager
    * rules single out the dock by this role. Users put it in their window
    * manager configuration, so it must not change.
