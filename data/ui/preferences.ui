@@ -778,7 +778,7 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
                 <property
                   name="tooltip_text"
                   translatable="yes"
-                >Show window previews on a click instead of on hover, and close them on a second click</property>
+                >Show window previews on a click instead of on hover when an application has more than one window, and close them on a second click</property>
                 <property name="halign">start</property>
                 <property name="valign">center</property>
               </object>

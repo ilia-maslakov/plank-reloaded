@@ -185,14 +185,16 @@ namespace Plank {
 
     /**
      * Shows the previews of a clicked item at once, when they are set to show
-     * on a click.
+     * on a click and it has more than one window. With one window the click
+     * reaches the item, which activates that window.
      *
      * @param item the clicked item
      * @return whether the popup opened, which takes the click
      */
     internal bool item_clicked (DockItem item) {
       var app_item = (item as ApplicationDockItem);
-      if (app_item == null || !controller.prefs.PreviewOnClick || !can_show ())
+      if (app_item == null || !controller.prefs.PreviewOnClick || !can_show ()
+          || app_item.get_window_list ().size < 2)
         return false;
 
       show (app_item);

@@ -6,7 +6,7 @@
 
 - Add screenshots to Clippy: pick an area of the screen from its history window, its icon's menu or a shortcut (see the README), draw on it with a pencil, then copy it into the history or save it as a PNG (thanks ilia-maslakov)
 - Draw on an image in Clippy's history with the pencil next to it or E
-- Add Preview on Click, which shows window previews when an icon is clicked instead of hovered, with a second click closing them
+- Add Preview on Click, which shows window previews when an icon with several windows is clicked instead of hovered, with a second click closing them; with one window a click activates it
 
 ## 0.11.179 "Reloaded" (2026-12-07)
 

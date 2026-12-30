@@ -246,11 +246,11 @@ msgstr "Предпросмотр по щелчку:"
 
 #: data/ui/preferences.ui:781
 msgid ""
-"Show window previews on a click instead of on hover, and close them on a "
-"second click"
+"Show window previews on a click instead of on hover when an application has "
+"more than one window, and close them on a second click"
 msgstr ""
-"Показывать предпросмотр окон по щелчку, а не при наведении; второй щелчок "
-"закрывает его"
+"Показывать предпросмотр окон по щелчку, а не при наведении, если у "
+"приложения больше одного окна; второй щелчок закрывает его"
 
 #: data/ui/preferences.ui:799
 msgid "Preview Delay:"
